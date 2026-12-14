@@ -36,12 +36,6 @@ docker compose up --build
 
 GitHub Actions запускает Alembic и pytest на PostgreSQL и Redis при push и pull request.
 
-Для Railway нужны PostgreSQL, Redis и два сервиса из одного репозитория. Сервис приложения использует команду Dockerfile, получает `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` и `CORS_ORIGINS`. В `CORS_ORIGINS` укажи публичный адрес приложения. Для сгенерированного домена проверяй `/health` и `/docs`.
+На Railway приложение использует два сервиса. PostgreSQL хранит каталог и выдачи. Веб-контейнер запускает FastAPI, приватный Redis на loopback и один Celery-воркер с планировщиком. Если контейнер перезапустился, Celery восстанавливает недоставленные уведомления из PostgreSQL.
 
-Для сервиса воркера задай те же `DATABASE_URL` и `REDIS_URL` и команду запуска
-
-```bash
-celery -A app.worker:celery worker --beat --schedule=/tmp/polka-celerybeat --concurrency=2 --loglevel=INFO
-```
-
-Для воркера достаточно одной реплики, так как он запускает планировщик задач. Для веб-сервиса выбери `/health` в качестве пути проверки. [Документация Railway для FastAPI](https://railway.com/guides/fastapi)
+Веб-сервис получает `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS` и `PORT=8000`. Укажи публичный адрес приложения в `CORS_ORIGINS` и `/health` в качестве пути проверки. [Документация Railway для FastAPI](https://railway.com/guides/fastapi)
