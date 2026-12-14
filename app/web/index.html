@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="Полка — библиотека с каталогом книг и выдачей на две недели.">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+  <title>Полка · библиотека</title>
+</head>
+<body>
+  <header class="top">
+    <div class="frame header">
+      <a class="brand" href="#catalog" aria-label="Полка — каталог"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Полка<span class="brand-dot">.</span></a>
+      <nav class="tabs" aria-label="Разделы библиотеки">
+        <a href="#catalog" data-page="catalog">Каталог</a>
+        <a href="#loans" data-page="loans">Мои книги</a>
+        <a href="#notices" data-page="notices">Уведомления</a>
+      </nav>
+      <div class="account">
+        <span id="user-name" hidden></span>
+        <button id="account-button" class="button subtle" type="button">Войти</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="frame" id="main">
+    <section id="catalog">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1>Пора за новой<br>книгой<span>.</span></h1>
+          <p>Выбери книгу на полке и возьми её на две недели.</p>
+          <a class="button primary" href="#books">Смотреть каталог <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-book book-a"><span>Фрэнк<br>Герберт</span><strong>Дюна</strong></div>
+          <div class="hero-book book-b"><span>Станислав Лем</span><strong>Солярис</strong><i></i></div>
+          <div class="hero-book book-c"><span>Стругацкие</span><strong>Пикник<br>на обочине</strong></div>
+        </div>
+      </div>
+      <section id="books" class="section">
+        <div class="section-head">
+          <div><h2>Каталог</h2><p id="book-count" class="quiet" aria-live="polite"></p></div>
+          <div class="catalog-actions">
+            <label class="search"><span class="lens" aria-hidden="true"></span><input id="query" type="search" placeholder="Название или автор" maxlength="100" aria-label="Найти по названию или автору"></label>
+            <button id="add-book" class="button primary" type="button" hidden>Добавить книгу</button>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="genres" aria-label="Жанр">
+            <button type="button" data-genre="" aria-pressed="true">Все книги</button>
+            <button type="button" data-genre="Классика" aria-pressed="false">Классика</button>
+            <button type="button" data-genre="Фантастика" aria-pressed="false">Фантастика</button>
+            <button type="button" data-genre="Научпоп" aria-pressed="false">Научпоп</button>
+          </div>
+          <label class="available-filter"><input id="available" type="checkbox"> Только доступные</label>
+        </div>
+        <div id="book-list" class="book-list"></div>
+      </section>
+    </section>
+
+    <section id="loans" class="section inside" hidden>
+      <header class="section-head"><div><h1>Мои книги</h1><p class="quiet">Выдачи, сроки и возвраты</p></div><a class="button subtle" href="#catalog">Перейти в каталог</a></header>
+      <div id="loan-list" class="records"></div>
+    </section>
+
+    <section id="notices" class="section inside" hidden>
+      <header class="section-head"><div><h1>Уведомления</h1><p class="quiet">Подтверждения и сроки выдачи</p></div></header>
+      <div id="notice-list" class="records" aria-live="polite"></div>
+    </section>
+
+    <p id="feedback" class="feedback" role="status" hidden></p>
+  </main>
+
+  <footer class="frame footer"><a class="footer-brand" href="#catalog">Полка.</a><a href="/docs">Документация API ↗</a></footer>
+
+  <dialog id="auth-dialog">
+    <div class="dialog-body">
+      <header><h2 id="auth-title">Вход</h2><button class="close" type="button" data-close="auth-dialog" aria-label="Закрыть">×</button></header>
+      <p id="auth-reason" class="quiet" hidden>Войди, чтобы взять выбранную книгу.</p>
+      <form id="auth-form">
+        <label id="name-field" hidden>Имя<input name="name" maxlength="80" autocomplete="name" minlength="2"></label>
+        <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+        <label>Пароль<input name="password" type="password" maxlength="128" minlength="8" autocomplete="current-password" required></label>
+        <p class="form-error" id="auth-error" role="alert" hidden></p>
+        <button id="auth-submit" class="button primary" type="submit">Войти</button>
+      </form>
+      <button id="toggle-auth" class="text-button" type="button">Создать аккаунт</button>
+    </div>
+  </dialog>
+
+  <dialog id="book-dialog">
+    <div class="dialog-body">
+      <header><h2>Новая книга</h2><button class="close" type="button" data-close="book-dialog" aria-label="Закрыть">×</button></header>
+      <form id="book-form">
+        <label>Название<input name="title" maxlength="140" required></label>
+        <label>Автор<input name="author" maxlength="100" required></label>
+        <label>Год<input name="year" type="number" min="1" max="2100" required></label>
+        <label>Жанр<select name="genre"><option>Классика</option><option>Фантастика</option><option>Научпоп</option></select></label>
+        <p class="form-error" id="book-error" role="alert" hidden></p>
+        <button class="button primary" type="submit">Добавить книгу</button>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>
